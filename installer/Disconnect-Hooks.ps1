@@ -10,10 +10,10 @@ $petPath = if ($HooksPath) { [IO.Path]::GetFullPath($HooksPath) } else { Join-Pa
 function Test-SecretaryHook($handler) {
     $candidate = [string]$handler.commandWindows
     if (-not $candidate) { $candidate = [string]$handler.command }
-    return ($handler.statusMessage -eq 'Secretary pet' -and $candidate -match 'SecretaryOverlay\.exe"?\s+--hook\s*$')
+    return ($handler.statusMessage -eq 'Secretary pet' -and $candidate -match 'SecretaryOverlay\.exe["'']?\s+--hook\s*$')
 }
 if (Test-Path -LiteralPath $petPath) {
-    $petConfig = Get-Content -LiteralPath $petPath -Raw | ConvertFrom-Json
+    $petConfig = Get-Content -LiteralPath $petPath -Raw -Encoding UTF8 | ConvertFrom-Json
     $petBackupDir = if ($HooksPath) { Join-Path ([IO.Path]::GetDirectoryName($petPath)) 'backups' }
         else { Join-Path ([Environment]::GetFolderPath('LocalApplicationData')) 'SecretaryOverlay\hook-backups' }
     New-Item -ItemType Directory -Path $petBackupDir -Force | Out-Null

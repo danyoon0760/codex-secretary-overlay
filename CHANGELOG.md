@@ -2,6 +2,14 @@
 
 이 프로젝트는 [유의적 버전](https://semver.org/lang/ko/)을 따릅니다.
 
+## [0.2.1] - 2026-12-22
+
+### 수정
+- PowerShell에서 후크 실행 명령을 해석하지 못해 비서 펫이 계속 ‘기다리고 있어요’ 상태에 머물던 문제를 고쳤습니다.
+- 한글, 공백, 작은따옴표가 있는 설치 경로를 지원합니다. 재설치 시 기존 비서 펫 후크를 교체하고 다른 앱의 후크를 보존합니다.
+
+기존 사용자는 이 버전의 `Install.cmd`를 실행한 뒤 Codex **설정 → Hook**에서 변경된 `Secretary pet` 후크를 다시 신뢰해 주세요.
+
 ## [0.2.0] - 2026-11-18
 
 ### 변경
@@ -27,6 +35,7 @@
 
 첫 공개 버전입니다.
 
+[0.2.1]: https://github.com/danyoon0760/codex-secretary-overlay/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/danyoon0760/codex-secretary-overlay/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/danyoon0760/codex-secretary-overlay/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/danyoon0760/codex-secretary-overlay/releases/tag/v0.1.0

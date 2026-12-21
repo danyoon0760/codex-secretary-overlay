@@ -4,14 +4,24 @@ param(
     [switch]$SkipShortcut
 )
 $ErrorActionPreference = 'Stop'
+if (-not $PSBoundParameters.ContainsKey('ExecutablePath') -and
+    (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'SecretaryOverlay.exe') -PathType Leaf)) {
+    $ExecutablePath = Join-Path $PSScriptRoot 'SecretaryOverlay.exe'
+}
 $petExe = [IO.Path]::GetFullPath($ExecutablePath)
 if (-not (Test-Path -LiteralPath $petExe -PathType Leaf)) { throw 'Build the application first.' }
 if ($petExe -match '["\r\n%!]') { throw 'The hook executable path contains unsupported command characters.' }
 $petCodexHome = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
 $petHooksPath = if ($HooksPath) { [IO.Path]::GetFullPath($HooksPath) } else { Join-Path $petCodexHome 'hooks.json' }
-$petCommand = '"' + $petExe + '" --hook'
+# A quoted executable needs the PowerShell call operator. Keep plain paths
+# unchanged when reinstalling so existing reviewed commands remain identical.
+$petCommand = if ($petExe -match '^[A-Za-z]:[\\a-zA-Z0-9._-]+$') {
+    $petExe + ' --hook'
+} else {
+    "& '" + $petExe.Replace("'", "''") + "' --hook"
+}
 $petEvents = @('SessionStart','UserPromptSubmit','PreToolUse','PostToolUse','PermissionRequest','Stop','Interrupt','PreCompact','PostCompact','SubagentStart','SubagentStop','SessionEnd')
-$petConfig = if (Test-Path -LiteralPath $petHooksPath) { Get-Content -Raw -LiteralPath $petHooksPath | ConvertFrom-Json } else { [pscustomobject]@{ hooks = [pscustomobject]@{} } }
+$petConfig = if (Test-Path -LiteralPath $petHooksPath) { Get-Content -Raw -Encoding UTF8 -LiteralPath $petHooksPath | ConvertFrom-Json } else { [pscustomobject]@{ hooks = [pscustomobject]@{} } }
 if (-not $petConfig.PSObject.Properties['hooks']) { $petConfig | Add-Member NoteProperty hooks ([pscustomobject]@{}) }
 if (Test-Path -LiteralPath $petHooksPath) {
     $petBackupDir = if ($HooksPath) { Join-Path ([IO.Path]::GetDirectoryName($petHooksPath)) 'backups' }
@@ -22,7 +32,7 @@ if (Test-Path -LiteralPath $petHooksPath) {
 function Test-SecretaryHook($handler) {
     $candidate = [string]$handler.commandWindows
     if (-not $candidate) { $candidate = [string]$handler.command }
-    return ($handler.statusMessage -eq 'Secretary pet' -and $candidate -match 'SecretaryOverlay\.exe"?\s+--hook\s*$')
+    return ($handler.statusMessage -eq 'Secretary pet' -and $candidate -match 'SecretaryOverlay\.exe["'']?\s+--hook\s*$')
 }
 foreach ($petEvent in $petEvents) {
     $petExisting = @()

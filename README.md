@@ -14,7 +14,7 @@ Windows 화면에 캐릭터와 말풍선을 띄워 Codex 작업이 진행 중인
 
 1. [Releases](https://github.com/danyoon0760/codex-secretary-overlay/releases/latest)에서 `SecretaryOverlay-win-x64.zip`을 받습니다.
 2. ZIP을 풀고 `Install.cmd`를 실행합니다. 앱은 `%LOCALAPPDATA%\Programs\SecretaryOverlay`에 설치되고 바탕화면에 **비서 펫** 바로 가기가 생깁니다. 관리자 권한은 필요 없습니다.
-3. Codex **설정 → Hook**에서 새로 등록된 `Secretary pet` 후크 12개를 확인하고 신뢰 처리합니다. 새 PC에서 한 번만 하면 됩니다.
+3. Codex **설정 → Hook**에서 `Secretary pet` 후크 12개를 확인하고 신뢰 처리합니다. 업데이트로 실행 명령이 바뀌거나 설치 위치를 옮겼다면 변경된 후크를 다시 확인하고 신뢰해 주세요.
 
 이제 Codex에서 작업을 시작하면 말풍선이 나타납니다. 캐릭터나 작업 표시줄 트레이의 비서 펫 아이콘을 우클릭하면 설정이 열립니다. 설치한 뒤에는 앱 폴더를 옮기지 마세요. 위치를 바꾸려면 새 위치에 다시 설치하면 됩니다.
 

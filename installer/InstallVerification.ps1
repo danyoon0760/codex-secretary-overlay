@@ -22,9 +22,16 @@ try {
     foreach ($name in @('SecretaryOverlay.exe', 'assets\idle.png', 'Uninstall.ps1', 'Uninstall.cmd')) {
         if (-not (Test-Path -LiteralPath (Join-Path $destination $name) -PathType Leaf)) { throw "Installer did not copy $name" }
     }
-    $config = Get-Content -LiteralPath $hooksPath -Raw | ConvertFrom-Json
+    $firstInstall = [IO.File]::ReadAllText($hooksPath)
+    & (Join-Path $package 'Install.ps1') -InstallDirectory $destination -HooksPath $hooksPath -SkipShortcut -NoStart | Out-Null
+    if ([IO.File]::ReadAllText($hooksPath) -cne $firstInstall) { throw 'Reinstall changed the hook configuration.' }
+    $config = $firstInstall | ConvertFrom-Json
     $handlers = @($config.hooks.PSObject.Properties | ForEach-Object { $_.Value } | ForEach-Object { $_.hooks })
     if (@($handlers | Where-Object statusMessage -eq 'Secretary pet').Count -ne 12) { throw 'Installer did not register 12 hooks.' }
+    foreach ($handler in $handlers | Where-Object statusMessage -eq 'Secretary pet') {
+        $command = [scriptblock]::Create($handler.commandWindows).Ast.EndBlock.Statements[0].PipelineElements[0]
+        if ($command.GetCommandName() -cne (Join-Path $destination 'SecretaryOverlay.exe')) { throw 'Wrong hook path.' }
+    }
     if (@($handlers | Where-Object statusMessage -eq 'Other hook').Count -ne 1) { throw 'Installer changed an unrelated hook.' }
 
     & (Join-Path $package 'Disconnect-Hooks.ps1') -ExecutablePath (Join-Path $destination 'SecretaryOverlay.exe') -HooksPath $hooksPath -SkipQuit | Out-Null
